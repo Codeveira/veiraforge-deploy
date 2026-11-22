@@ -1,0 +1,119 @@
+# A VeiraForge worker in Kubernetes whose steps run as pods of their own
+# (worker run -container-runtime kubernetes). The server and Postgres can
+# stay where they are (Docker Compose on a host): the worker only needs to
+# reach the database.
+#
+#   kubectl create namespace veiraforge
+#   kubectl -n veiraforge create secret generic veiraforge-worker \
+#     --from-literal=database-url='postgres://veiraforge:...@db.example.com:5432/veiraforge' \
+#     --from-literal=master-key='...'
+#   kubectl -n veiraforge apply -f worker.yaml
+#
+# Steps run in the same namespace, on the worker's node (so the claim can
+# be ReadWriteOnce), with the run's checkout mounted from the claim and
+# their environment in a Secret deleted with the pod. They get no
+# Kubernetes API token. Use a namespace of its own: anyone who can push a
+# pipeline can run any image there.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: veiraforge-worker
+---
+# What the worker does with step pods: create them with their Secret,
+# read their status and output, run a service's ready: check, delete
+# them. Nothing outside this namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: veiraforge-worker
+rules:
+  - apiGroups: [""]
+    resources: [pods, secrets]
+    verbs: [create, get, list, delete, deletecollection]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [create, get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: veiraforge-worker
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: veiraforge-worker
+subjects:
+  - kind: ServiceAccount
+    name: veiraforge-worker
+---
+# The checkouts. ReadWriteOnce is enough with VEIRAFORGE_WORKER_KUBERNETES_NODE
+# below; drop that and use ReadWriteMany to let step pods go to any node.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: veiraforge-work
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: veiraforge-worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # one pod at a time holds the ReadWriteOnce claim
+  selector:
+    matchLabels:
+      app: veiraforge-worker
+  template:
+    metadata:
+      labels:
+        app: veiraforge-worker
+    spec:
+      serviceAccountName: veiraforge-worker
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: worker
+          image: ghcr.io/codeveira/veiraforge-worker:latest
+          args: ["worker", "run", "-poll-interval", "5s", "-heartbeat-file", "/tmp/heartbeat"]
+          env:
+            - name: VEIRAFORGE_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: veiraforge-worker, key: database-url}}
+            - name: VEIRAFORGE_MASTER_KEY
+              valueFrom: {secretKeyRef: {name: veiraforge-worker, key: master-key}}
+            - name: VEIRAFORGE_WORKER_CONTAINER_RUNTIME
+              value: kubernetes
+            - name: VEIRAFORGE_WORKER_KUBERNETES_CLAIM
+              value: veiraforge-work
+            - name: VEIRAFORGE_WORKER_WORK_DIR
+              value: /work
+            - name: VEIRAFORGE_WORKER_KUBERNETES_NODE
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            # Steps without an image: run in this image too, as pods.
+            - name: VEIRAFORGE_WORKER_DEFAULT_IMAGE
+              value: debian:trixie-slim
+            - name: VEIRAFORGE_WORKER_LABELS
+              value: kubernetes
+            - name: VEIRAFORGE_WORKER_CONCURRENCY
+              value: "2"
+          volumeMounts:
+            - name: work
+              mountPath: /work
+          livenessProbe:
+            exec:
+              command: ["/veiraforge", "healthcheck", "-worker-heartbeat", "/tmp/heartbeat"]
+            periodSeconds: 30
+      volumes:
+        - name: work
+          persistentVolumeClaim:
+            claimName: veiraforge-work
