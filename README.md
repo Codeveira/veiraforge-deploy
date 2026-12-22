@@ -30,7 +30,8 @@ overlay in `docker-compose.containers.yml`; read it first, it hands the
 worker the Docker socket.
 
 `kubernetes/worker.yaml` runs a worker in a Kubernetes cluster instead,
-each step as a pod of its own (`-container-runtime kubernetes`).
+each step as a pod of its own (`-container-runtime kubernetes`). Tested on
+Kubernetes 1.37 with the cluster's default ReadWriteOnce storage class.
 
 The full guide, with webhooks for every platform, upgrades and backups:
 <https://veiraforge.com/docs/install/>.
