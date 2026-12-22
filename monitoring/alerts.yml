@@ -1,0 +1,45 @@
+# Prometheus alert rules for VeiraForge. Set VEIRAFORGE_METRICS_TOKEN, then
+# in your Prometheus:
+#
+#   rule_files:
+#     - /etc/prometheus/veiraforge-alerts.yml   # this file
+#   scrape_configs:
+#     - job_name: veiraforge
+#       authorization: {type: Bearer, credentials_file: /etc/prometheus/veiraforge-token}
+#       static_configs:
+#         - targets: ['veiraforge.internal:8400']
+groups:
+  - name: veiraforge
+    rules:
+      - alert: VeiraForgeDown
+        expr: up{job="veiraforge"} == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: Prometheus can't scrape VeiraForge
+          description: The server hasn't answered /metrics for 5 minutes, or rejects the token.
+
+      - alert: VeiraForgeNoWorkers
+        # Runs only start on an online, unpaused worker.
+        expr: sum(veiraforge_workers{state=~"busy|idle"}) == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: No VeiraForge worker is online
+          description: Every worker is offline or paused, so no run will start. See Settings → Workers.
+
+      - alert: VeiraForgeQueueStuck
+        expr: veiraforge_queue_oldest_seconds > 900
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: A VeiraForge run has waited over 15 minutes to start
+          description: "The oldest queued run has waited {{ $value | humanizeDuration }}: too few workers, or none with the tags its steps ask for (runs_on:)."
+
+      - alert: VeiraForgeWorkerOffline
+        expr: veiraforge_workers{state="offline"} > 0
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: A VeiraForge worker has been offline for 30 minutes
+          description: "{{ $value }} worker(s) haven't been heard from. Restart them, or remove those that are gone (Settings → Workers)."

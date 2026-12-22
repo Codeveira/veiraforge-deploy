@@ -33,5 +33,10 @@ worker the Docker socket.
 each step as a pod of its own (`-container-runtime kubernetes`). Tested on
 Kubernetes 1.37 with the cluster's default ReadWriteOnce storage class.
 
+`monitoring/alerts.yml` has Prometheus alert rules (server down, no worker
+online, a run queued over 15 minutes, a worker offline), for a Prometheus
+scraping `/metrics` with `VEIRAFORGE_METRICS_TOKEN`; the scrape config is at
+its top.
+
 The full guide, with webhooks for every platform, upgrades and backups:
 <https://veiraforge.com/docs/install/>.
