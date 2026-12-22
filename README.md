@@ -36,7 +36,16 @@ Kubernetes 1.37 with the cluster's default ReadWriteOnce storage class.
 `monitoring/alerts.yml` has Prometheus alert rules (server down, no worker
 online, a run queued over 15 minutes, a worker offline), for a Prometheus
 scraping `/metrics` with `VEIRAFORGE_METRICS_TOKEN`; the scrape config is at
-its top.
+its top. Or run the bundled Prometheus and Grafana, with a ready-made
+dashboard: set `VEIRAFORGE_METRICS_TOKEN` and `GRAFANA_ADMIN_PASSWORD` in
+`.env`, then
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+```
+
+Grafana is at http://localhost:3001, Prometheus at http://localhost:9090
+(both on 127.0.0.1 only).
 
 The full guide, with webhooks for every platform, upgrades and backups:
 <https://veiraforge.com/docs/install/>.

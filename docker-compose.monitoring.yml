@@ -1,0 +1,49 @@
+# Optional Prometheus + Grafana stack: merge on top of docker-compose.yml
+# to scrape VeiraForge's /metrics and get a ready-made dashboard:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+#
+# Before starting, set in .env: VEIRAFORGE_METRICS_TOKEN (at least 16
+# characters, e.g. `openssl rand -hex 24`; it turns /metrics on) and
+# GRAFANA_ADMIN_PASSWORD.
+#
+# Grafana is at http://localhost:3001 (admin / GRAFANA_ADMIN_PASSWORD) with
+# the "VeiraForge - Overview" dashboard provisioned; Prometheus at
+# http://localhost:9090, with the alert rules of monitoring/alerts.yml.
+# Both listen on 127.0.0.1 only.
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    environment:
+      VEIRAFORGE_METRICS_TOKEN: ${VEIRAFORGE_METRICS_TOKEN:?VEIRAFORGE_METRICS_TOKEN must be set}
+    # The token goes to a file Prometheus reads (credentials_file), not
+    # into prometheus.yml.
+    entrypoint: ["/bin/sh", "-c", "umask 077 && printf %s \"$$VEIRAFORGE_METRICS_TOKEN\" > /prometheus/veiraforge-token && exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - veiraforge
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.4.17
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,17 @@
+# Used by docker-compose.monitoring.yml. Prometheus's entrypoint there
+# writes VEIRAFORGE_METRICS_TOKEN to /prometheus/veiraforge-token first.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: veiraforge
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /prometheus/veiraforge-token
+    static_configs:
+      - targets: ['veiraforge:8400']
