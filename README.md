@@ -41,7 +41,8 @@ each step as a pod of its own (`-container-runtime kubernetes`). Tested on
 Kubernetes 1.37 with the cluster's default ReadWriteOnce storage class.
 
 `monitoring/alerts.yml` has Prometheus alert rules (server down, no worker
-online, a run queued over 15 minutes, a worker offline), for a Prometheus
+online, a run queued over 15 minutes, a worker offline, many failed logins,
+a security alerts webhook that stopped taking alerts), for a Prometheus
 scraping `/metrics` with `VEIRAFORGE_METRICS_TOKEN`; the scrape config is at
 its top. Or run the bundled Prometheus and Grafana, with a ready-made
 dashboard: set `VEIRAFORGE_METRICS_TOKEN` and `GRAFANA_ADMIN_PASSWORD` in

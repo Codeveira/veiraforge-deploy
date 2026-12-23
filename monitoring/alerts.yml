@@ -44,6 +44,13 @@ groups:
           summary: A VeiraForge worker has been offline for 30 minutes
           description: "{{ $value }} worker(s) haven't been heard from. Restart them, or remove those that are gone (Settings → Workers)."
 
+      - alert: VeiraForgeSecurityAlertsFailing
+        expr: veiraforge_security_alerts_ok == 0
+        labels: {severity: warning}
+        annotations:
+          summary: VeiraForge's security alerts webhook isn't taking alerts
+          description: The last security alert (a password changed, a second factor removed, a new API token...) couldn't be delivered. See Settings → Email → Security alerts and send a test.
+
       - alert: VeiraForgeLoginFailures
         expr: veiraforge_logins_24h{result="failed"} > 50
         labels: {severity: warning}
