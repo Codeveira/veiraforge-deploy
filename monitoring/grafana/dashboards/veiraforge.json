@@ -368,6 +368,74 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Security alerts webhook",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "veiraforge-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "veiraforge_security_alerts_ok",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "not taken",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "delivered",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "none sent yet"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     }
   ]
 }
