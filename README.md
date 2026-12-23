@@ -11,6 +11,11 @@ make up-release        # starts the images published to ghcr.io (IMAGE_TAG)
 make user-create EMAIL=you@example.com PASSWORD='a long password'
 ```
 
+Forgot the password of the only admin? `make user-reset EMAIL=you@example.com`
+asks for a new one, sets it, unlocks the login and ends its sessions (it's
+in the audit log). A lost phone: `veiraforge 2fa disable-user -id ID` in the
+container (`make psql` or `veiraforge user list` shows the ID).
+
 `make up` builds the images from a `../veiraforge` checkout instead. The
 dashboard listens on `127.0.0.1:8400`; put a reverse proxy with HTTPS in
 front of it.

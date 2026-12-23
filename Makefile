@@ -1,4 +1,6 @@
-.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup clean config psql user-create project-create
+SHELL := /bin/bash
+
+.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup clean config psql user-create user-reset project-create
 
 COMPOSE := docker compose
 SERVICE ?= veiraforge
@@ -61,6 +63,10 @@ psql: ## Open a psql shell on the bundled Postgres
 
 user-create: ## Bootstrap a dashboard login: make user-create EMAIL=... PASSWORD=...
 	$(COMPOSE) exec veiraforge /veiraforge user create -email "$(EMAIL)" -password "$(PASSWORD)"
+
+user-reset: ## Forgotten password (e.g. the only admin): make user-reset EMAIL=...; asks for the new one, ends its sessions
+	@test -n "$(EMAIL)" || { echo "usage: make user-reset EMAIL=you@example.com"; exit 2; }
+	@read -s -p "New password: " pw; echo; printf '%s\n' "$$pw" | $(COMPOSE) exec -T veiraforge /veiraforge user set-password -email "$(EMAIL)"
 
 project-create: ## Register a project: make project-create NAME=... PLATFORM=... REPO=owner/repo [CLONE_URL=...]
 	$(COMPOSE) exec veiraforge /veiraforge project create -name "$(NAME)" -platform "$(PLATFORM)" -repo "$(REPO)" $(if $(CLONE_URL),-clone-url "$(CLONE_URL)")
