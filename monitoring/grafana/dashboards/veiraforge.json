@@ -241,6 +241,12 @@
           "instant": true,
           "legendFormat": "failed logins (24h)",
           "refId": "C"
+        },
+        {
+          "expr": "veiraforge_users_inactive",
+          "instant": true,
+          "legendFormat": "inactive users (90d)",
+          "refId": "D"
         }
       ],
       "fieldConfig": {
