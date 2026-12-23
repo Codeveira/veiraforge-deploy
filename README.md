@@ -28,6 +28,7 @@ front of it.
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
 | `make backup` | dumps the database to `./backup` |
 | `make psql` | a psql shell on the bundled Postgres |
+| `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
 | `make help` | every target |
 
 Steps in their own container images (`image:`, `services:`) need the
