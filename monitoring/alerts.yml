@@ -43,3 +43,10 @@ groups:
         annotations:
           summary: A VeiraForge worker has been offline for 30 minutes
           description: "{{ $value }} worker(s) haven't been heard from. Restart them, or remove those that are gone (Settings → Workers)."
+
+      - alert: VeiraForgeLoginFailures
+        expr: veiraforge_logins_24h{result="failed"} > 50
+        labels: {severity: warning}
+        annotations:
+          summary: Many failed logins to VeiraForge in the last 24 hours
+          description: "{{ $value }} failed logins. Check the audit log (Settings → Audit log, failed only) for where they come from."
