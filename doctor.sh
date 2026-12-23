@@ -33,7 +33,9 @@ else
 	*) if [ ${#pw} -lt 12 ]; then warn "POSTGRES_PASSWORD is shorter than 12 characters"; else ok "POSTGRES_PASSWORD is set"; fi ;;
 	esac
 	key="$(env_get VEIRAFORGE_MASTER_KEY)"
-	if [ -z "$key" ]; then
+	if [ -z "$key" ] && [ -n "$(env_get VEIRAFORGE_MASTER_KEY_SEAL_URL)" ]; then
+		if [ -n "$(env_get VEIRAFORGE_MASTER_KEY_SEAL_SECRET)" ]; then ok "the master key comes from Veira Seal"; else fail "VEIRAFORGE_MASTER_KEY_SEAL_SECRET is empty (project/env/NAME)"; fi
+	elif [ -z "$key" ]; then
 		warn "VEIRAFORGE_MASTER_KEY is empty: deploy tokens and secrets are kept unencrypted (openssl rand -hex 32)"
 	elif ! printf '%s' "$key" | grep -Eq '^[0-9a-fA-F]{64}$'; then
 		fail "VEIRAFORGE_MASTER_KEY isn't 64 hex characters (openssl rand -hex 32)"
