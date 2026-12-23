@@ -229,6 +229,12 @@
           "instant": true,
           "legendFormat": "paused={{paused}}",
           "refId": "A"
+        },
+        {
+          "expr": "veiraforge_users_without_second_factor",
+          "instant": true,
+          "legendFormat": "users without 2FA",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
