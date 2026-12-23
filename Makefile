@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup clean config psql user-create user-reset project-create
+.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup restore clean config psql user-create user-reset project-create
 
 COMPOSE := docker compose
 SERVICE ?= veiraforge
@@ -54,6 +54,15 @@ config: ## Validate docker-compose.yml and the resolved .env substitutions, with
 backup: ## Dump the Postgres database to $(BACKUP_DIR)/veiraforge-<timestamp>.sql (local only, never off-box)
 	mkdir -p $(BACKUP_DIR)
 	$(COMPOSE) exec -T postgres pg_dump -U veiraforge veiraforge > $(BACKUP_DIR)/veiraforge-$$(date +%Y%m%d%H%M%S).sql
+
+restore: ## Replace the database with a dump from make backup: make restore FILE=backup/veiraforge-<timestamp>.sql
+	@test -f "$(FILE)" || { echo "Usage: make restore FILE=backup/veiraforge-<timestamp>.sql"; exit 1; }
+	@read -r -p "This replaces veiraforge's whole database with $(FILE) (the current one is dumped first). Type restore to go on: " answer; [ "$$answer" = restore ] || { echo "Not restored."; exit 1; }
+	$(MAKE) backup
+	$(COMPOSE) stop veiraforge worker
+	$(COMPOSE) exec -T postgres psql -U veiraforge -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS veiraforge WITH (FORCE)' -c 'CREATE DATABASE veiraforge OWNER veiraforge'
+	$(COMPOSE) exec -T postgres psql -U veiraforge -d veiraforge -v ON_ERROR_STOP=1 -q -o /dev/null < "$(FILE)"
+	$(COMPOSE) start veiraforge worker
 
 clean: ## Stop the stack and remove its containers, networks and orphans (keeps the postgres-data volume)
 	$(COMPOSE) down --remove-orphans

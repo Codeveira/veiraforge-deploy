@@ -27,6 +27,7 @@ front of it.
 | `make up` / `make deploy` | the same, building from `../veiraforge` |
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
 | `make backup` | dumps the database to `./backup` |
+| `make restore FILE=backup/veiraforge-….sql` | puts a dump back: asks you to type `restore`, dumps the current database first, stops the server and workers, replaces the database, starts them again |
 | `make psql` | a psql shell on the bundled Postgres |
 | `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
 | `make help` | every target |
