@@ -91,6 +91,17 @@ spec:
               valueFrom: {secretKeyRef: {name: veiraforge-worker, key: database-url}}
             - name: VEIRAFORGE_MASTER_KEY
               valueFrom: {secretKeyRef: {name: veiraforge-worker, key: master-key}}
+            # Or read the master key from Veira Seal at start-up instead of
+            # keeping it in this Secret: drop VEIRAFORGE_MASTER_KEY above
+            # (and master-key from the Secret), put a Seal machine token
+            # that can read the secret in the Secret as seal-token, and
+            # uncomment these.
+            # - name: VEIRAFORGE_MASTER_KEY_SEAL_URL
+            #   value: https://seal.example.com
+            # - name: VEIRAFORGE_MASTER_KEY_SEAL_SECRET
+            #   value: infra/prod/VEIRAFORGE_MASTER_KEY
+            # - name: VEIRAFORGE_MASTER_KEY_SEAL_TOKEN
+            #   valueFrom: {secretKeyRef: {name: veiraforge-worker, key: seal-token}}
             - name: VEIRAFORGE_WORKER_CONTAINER_RUNTIME
               value: kubernetes
             - name: VEIRAFORGE_WORKER_KUBERNETES_CLAIM
