@@ -481,17 +481,17 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "not taken",
+                  "text": "no answer",
                   "color": "red"
                 },
                 "1": {
-                  "text": "delivered",
+                  "text": "answering",
                   "color": "green"
                 }
               }
             }
           ],
-          "noValue": "none sent yet"
+          "noValue": "off or not used yet"
         },
         "overrides": []
       },
