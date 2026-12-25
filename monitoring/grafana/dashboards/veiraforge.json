@@ -628,6 +628,40 @@
         "overrides": []
       },
       "description": "Free space in each online worker's work directory (workers v0.278.0+). Needs attention points out one under 2 GB or a twentieth of its disk."
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Database size",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "veiraforge-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "veiraforge_database_size_bytes",
+          "legendFormat": "database",
+          "refId": "A"
+        },
+        {
+          "expr": "veiraforge_database_table_size_bytes",
+          "legendFormat": "{{table}}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "description": "The database and its largest tables (v0.289.0+). -run-retention and -artifact-retention keep it in check; both off, it only grows."
     }
   ]
 }
