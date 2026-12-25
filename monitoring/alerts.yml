@@ -51,6 +51,14 @@ groups:
           summary: VeiraForge's security alerts webhook isn't taking alerts
           description: The last security alert (a password changed, a second factor removed, a new API token...) couldn't be delivered. See Settings → Email → Security alerts and send a test.
 
+      - alert: VeiraForgeSealLeakCheckFailing
+        expr: veiraforge_seal_leak_check_ok == 0
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: VeiraForge can't ask Veira Seal about run logs
+          description: The last leak check of a run's output got no answer from Veira Seal, so a Seal secret a step printed stays in the log unmasked. See Settings → Veira Seal leak check and press Test.
+
       - alert: VeiraForgeLoginFailures
         expr: veiraforge_logins_24h{result="failed"} > 50
         labels: {severity: warning}
