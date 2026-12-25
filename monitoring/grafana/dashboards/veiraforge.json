@@ -599,6 +599,35 @@
         "graphMode": "none",
         "textMode": "value_and_name"
       }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Workers' free disk space",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "veiraforge-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "veiraforge_worker_disk_free_bytes",
+          "legendFormat": "{{worker}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "description": "Free space in each online worker's work directory (workers v0.278.0+). Needs attention points out one under 2 GB or a twentieth of its disk."
     }
   ]
 }
