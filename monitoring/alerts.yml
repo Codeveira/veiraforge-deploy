@@ -73,3 +73,14 @@ groups:
         annotations:
           summary: Many failed logins to VeiraForge in the last 24 hours
           description: "{{ $value }} failed logins. Check the audit log (Settings → Audit log, failed only) for where they come from."
+
+      - alert: VeiraForgeNeedsAttention
+        # What Settings → Needs attention lists that the other alerts don't
+        # cover: admins without a second factor, API tokens (unused, or
+        # outliving the lifetime limit), calls to VeiraHub failing.
+        expr: veiraforge_attention_items{kind=~"two_factor|token|veirahub"} > 0
+        for: 6h
+        labels: {severity: info}
+        annotations:
+          summary: "VeiraForge: {{ $value }} {{ $labels.kind }} item(s) need attention"
+          description: Settings → Needs attention lists them, each linked to where it's fixed.
