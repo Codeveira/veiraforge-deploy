@@ -59,6 +59,14 @@ groups:
           summary: VeiraForge can't ask Veira Seal about run logs
           description: The last leak check of a run's output got no answer from Veira Seal, so a Seal secret a step printed stays in the log unmasked. See Settings → Veira Seal leak check and press Test.
 
+      - alert: VeiraForgeAccessReviewOverdue
+        # 90 days here; change it to your policy. Nothing is blocked.
+        expr: time() - veiraforge_access_review_last_timestamp_seconds > 90 * 86400
+        labels: {severity: warning}
+        annotations:
+          summary: Access to VeiraForge hasn't been reviewed in 90 days
+          description: Go through Settings → Access review, fix what's wrong, and press "I reviewed this list".
+
       - alert: VeiraForgeLoginFailures
         expr: veiraforge_logins_24h{result="failed"} > 50
         labels: {severity: warning}
