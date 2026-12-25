@@ -2,7 +2,7 @@
 # Checks a VeiraForge deployment's .env and host before `make up` or
 # `make up-release`, and says what's wrong: `make doctor`. Changes nothing.
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 fails=0
 warns=0
@@ -20,6 +20,24 @@ echo "Tools"
 if command -v docker >/dev/null 2>&1; then ok "docker: $(docker --version | head -n 1)"; else fail "docker isn't installed"; fi
 if docker compose version >/dev/null 2>&1; then ok "docker compose: $(docker compose version --short 2>/dev/null)"; else fail "docker compose (v2) isn't available"; fi
 if docker info >/dev/null 2>&1; then ok "the Docker daemon answers"; else fail "the Docker daemon doesn't answer (is it running, and may this user use it?)"; fi
+
+# Free space of the file system dir is on: ok, or WARN under 2 GB or a
+# twentieth (the rule Needs attention uses for workers).
+disk_check() {
+	what="$1" dir="$2"
+	[ -d "$dir" ] || return 0
+	sizes="$(df -Pk "$dir" 2>/dev/null | awk 'NR == 2 { print $2, $4 }')"
+	[ -n "$sizes" ] || return 0
+	total_kb="${sizes% *}" free_kb="${sizes#* }"
+	human="$(awk -v k="$free_kb" 'BEGIN { printf "%.1f GB", k * 1024 / 1e9 }') free of $(awk -v k="$total_kb" 'BEGIN { printf "%.1f GB", k * 1024 / 1e9 }')"
+	if [ "$free_kb" -lt 1953125 ] || [ $((free_kb * 20)) -lt "$total_kb" ]; then
+		warn "$what ($dir): only $human; once it's full the database, image pulls or runs fail"
+	else
+		ok "$what ($dir): $human"
+	fi
+}
+root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)"
+[ -n "$root" ] && disk_check "Docker's data (images, the database's volume)" "$root"
 
 echo ".env"
 if [ ! -f .env ]; then
@@ -83,6 +101,7 @@ case "$files" in
 	else
 		ok "$work exists, owned by the worker's user"
 	fi
+	disk_check "the worker's work directory" "$work"
 	;;
 esac
 
