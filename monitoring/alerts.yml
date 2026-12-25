@@ -44,6 +44,13 @@ groups:
           summary: A VeiraForge worker has been offline for 30 minutes
           description: "{{ $value }} worker(s) haven't been heard from. Restart them, or remove those that are gone (Settings → Workers)."
 
+      - alert: VeiraForgeAuditLogTampered
+        # VeiraForge v0.280.0+: the server's daily check of the audit log.
+        expr: veiraforge_audit_check_ok == 0
+        labels: {severity: critical}
+        annotations:
+          summary: VeiraForge's audit log doesn't check out
+          description: Its hash chain is broken, so entries may have been changed or removed. Admin → Audit log says where; compare it with the SIEM's copy.
       - alert: VeiraForgeWorkerDiskLow
         # VeiraForge v0.278.0+ workers; the same rule as Needs attention.
         expr: veiraforge_worker_disk_free_bytes < 2e9 or veiraforge_worker_disk_free_bytes * 20 < veiraforge_worker_disk_total_bytes
