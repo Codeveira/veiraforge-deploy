@@ -18,7 +18,9 @@ container (`make psql` or `veiraforge user list` shows the ID).
 
 `make up` builds the images from a `../veiraforge` checkout instead. The
 dashboard listens on `127.0.0.1:8400`; put a reverse proxy with HTTPS in
-front of it.
+front of it, and set `VEIRAFORGE_TRUST_PROXY_HOPS=1` in `.env` so the audit
+log and the login limit (20 failed logins per address in 10 minutes) see
+people's addresses, not the proxy's.
 
 | Command | What it does |
 |---|---|
