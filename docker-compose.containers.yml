@@ -29,6 +29,10 @@ services:
       # A pipeline with runs_on: [docker] (VeiraForge's own, for one) goes
       # to a worker like this one.
       VEIRAFORGE_WORKER_LABELS: ${VEIRAFORGE_WORKER_LABELS:-docker}
+      # Per step/service container limits (empty: none), see .env.example.
+      VEIRAFORGE_WORKER_CONTAINER_MEMORY: ${VEIRAFORGE_WORKER_CONTAINER_MEMORY:-}
+      VEIRAFORGE_WORKER_CONTAINER_CPUS: ${VEIRAFORGE_WORKER_CONTAINER_CPUS:-}
+      VEIRAFORGE_WORKER_CONTAINER_PIDS_LIMIT: ${VEIRAFORGE_WORKER_CONTAINER_PIDS_LIMIT:-}
     group_add:
       - "${DOCKER_GID:?set DOCKER_GID to the host's docker group id: getent group docker | cut -d: -f3}"
     volumes:
