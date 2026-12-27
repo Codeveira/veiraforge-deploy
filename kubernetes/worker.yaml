@@ -82,10 +82,17 @@ spec:
         runAsUser: 65532
         runAsGroup: 65532
         fsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: worker
           image: ghcr.io/codeveira/veiraforge-worker:latest
           args: ["worker", "run", "-poll-interval", "5s", "-heartbeat-file", "/tmp/heartbeat"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           env:
             - name: VEIRAFORGE_DATABASE_URL
               valueFrom: {secretKeyRef: {name: veiraforge-worker, key: database-url}}
@@ -117,6 +124,12 @@ spec:
               value: kubernetes
             - name: VEIRAFORGE_WORKER_CONCURRENCY
               value: "2"
+            # Step pods as Pod Security "restricted" asks (no privilege
+            # escalation, capabilities dropped, seccomp, runAsNonRoot), so
+            # they also run in a restricted namespace; sudo in a step's
+            # image then stops working.
+            # - name: VEIRAFORGE_WORKER_CONTAINER_HARDENED
+            #   value: "true"
           volumeMounts:
             - name: work
               mountPath: /work
