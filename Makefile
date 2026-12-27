@@ -52,8 +52,13 @@ config: ## Validate docker-compose.yml and the resolved .env substitutions, with
 	$(COMPOSE) config -q
 
 backup: ## Dump the Postgres database to $(BACKUP_DIR)/veiraforge-<timestamp>.sql (local only, never off-box)
-	mkdir -p $(BACKUP_DIR)
-	$(COMPOSE) exec -T postgres pg_dump -U veiraforge veiraforge > $(BACKUP_DIR)/veiraforge-$$(date +%Y%m%d%H%M%S).sql
+	@# Readable by this user only (password hashes, sealed secrets), and
+	@# named as a backup only once pg_dump has finished.
+	@mkdir -p $(BACKUP_DIR) && chmod 700 $(BACKUP_DIR)
+	@umask 077; f=$(BACKUP_DIR)/veiraforge-$$(date +%Y%m%d%H%M%S).sql; \
+	if $(COMPOSE) exec -T postgres pg_dump -U veiraforge veiraforge > "$$f.partial" && [ -s "$$f.partial" ]; then \
+		mv "$$f.partial" "$$f" && echo "Backed up to $$f"; \
+	else rm -f "$$f.partial"; echo "Backup failed: nothing written." >&2; exit 1; fi
 
 restore: ## Replace the database with a dump from make backup: make restore FILE=backup/veiraforge-<timestamp>.sql
 	@test -f "$(FILE)" || { echo "Usage: make restore FILE=backup/veiraforge-<timestamp>.sql"; exit 1; }
