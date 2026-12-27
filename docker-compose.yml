@@ -58,6 +58,11 @@ services:
 
   veiraforge:
     image: ghcr.io/codeveira/veiraforge:${IMAGE_TAG:-latest}
+    # A non-root static binary: no capabilities, no way to more privilege.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     build: ../veiraforge
     restart: unless-stopped
     # Without this, containers inherit the host's own search domain (from
@@ -114,6 +119,11 @@ services:
     # The worker image, not the server one: pipeline steps run under `sh`
     # and need git/curl, which the distroless server image doesn't have.
     image: ghcr.io/codeveira/veiraforge-worker:${IMAGE_TAG:-latest}
+    # The worker runs as nonroot: no capabilities, no way to more privilege.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     build:
       context: ../veiraforge
       target: worker
