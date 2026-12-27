@@ -141,3 +141,33 @@ spec:
         - name: work
           persistentVolumeClaim:
             claimName: veiraforge-work
+---
+# Step and service pods run whatever a pipeline says. This keeps them off
+# the cloud provider's metadata endpoint (on EKS/GKE/AKS that hands out
+# the node's credentials); everything else stays reachable, the internet
+# and the cluster alike. Needs a CNI that enforces NetworkPolicy (Calico,
+# Cilium, ...). To keep steps off your private networks as well, add them
+# (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) to the except: lists, and
+# make sure the pipelines need nothing there.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: veiraforge-steps
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/managed-by: veiraforge
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+        - ipBlock:
+            cidr: ::/0
+            except:
+              - fd00:ec2::254/128
