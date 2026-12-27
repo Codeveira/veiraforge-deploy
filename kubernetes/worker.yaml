@@ -36,6 +36,10 @@ rules:
   - apiGroups: [""]
     resources: [pods/exec]
     verbs: [create, get]
+  # For VEIRAFORGE_WORKER_KUBERNETES_ISOLATE_RUNS below:
+  # - apiGroups: [networking.k8s.io]
+  #   resources: [networkpolicies]
+  #   verbs: [create, delete, deletecollection, list]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -129,6 +133,11 @@ spec:
             # they also run in a restricted namespace; sudo in a step's
             # image then stops working.
             # - name: VEIRAFORGE_WORKER_CONTAINER_HARDENED
+            #   value: "true"
+            # Each run's service pods take connections only from that run's
+            # own pods, not from another pipeline's steps (uncomment the
+            # networkpolicies rule in the Role above too).
+            # - name: VEIRAFORGE_WORKER_KUBERNETES_ISOLATE_RUNS
             #   value: "true"
           volumeMounts:
             - name: work
