@@ -70,6 +70,11 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Writes nothing but to the database: a root filesystem it can't
+    # change, and /tmp in memory for large form uploads.
+    read_only: true
+    tmpfs:
+      - /tmp
     build: ../veiraforge
     restart: unless-stopped
     # Without this, containers inherit the host's own search domain (from
