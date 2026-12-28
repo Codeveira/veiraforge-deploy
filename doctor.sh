@@ -108,6 +108,18 @@ esac
 echo "Compose"
 if docker compose config -q >/dev/null 2>&1; then ok "docker-compose.yml and .env resolve"; else fail "docker compose config fails: run it to see why"; fi
 
+# A running stack: is the app's database role a superuser (installs from
+# before the non-superuser role)?
+if [ -n "$(docker compose ps -q postgres 2>/dev/null)" ]; then
+	echo "Database"
+	super="$(docker compose exec -T postgres psql -U veiraforge -d veiraforge -Atc "SELECT rolsuper FROM pg_roles WHERE rolname = current_user" 2>/dev/null || true)"
+	case "$super" in
+	t) warn "veiraforge is the database's superuser: back up, stop everything but postgres, and run ./drop-db-superuser.sh" ;;
+	f) ok "veiraforge isn't a database superuser" ;;
+	*) warn "couldn't ask the database whether veiraforge is a superuser" ;;
+	esac
+fi
+
 if [ -f .env ] && command -v curl >/dev/null 2>&1; then
 	echo "Published images (make up-release)"
 	tag="$(env_get IMAGE_TAG)"
