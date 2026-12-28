@@ -24,7 +24,7 @@ people's addresses, not the proxy's.
 
 | Command | What it does |
 |---|---|
-| `make doctor` | checks `.env`, Docker and the published images |
+| `make doctor` | checks `.env`, Docker, the published images and (stack running) the database role |
 | `make up-release` / `make deploy-release` | start / move to the published images of `IMAGE_TAG` |
 | `make up` / `make deploy` | the same, building from `../veiraforge` |
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
