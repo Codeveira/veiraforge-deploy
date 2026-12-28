@@ -106,6 +106,9 @@ case "$files" in
 	;;
 esac
 
+mt="$(env_get VEIRAFORGE_METRICS_TOKEN)"
+if [ -n "$mt" ] && [ ${#mt} -lt 16 ]; then fail "VEIRAFORGE_METRICS_TOKEN is shorter than 16 characters: the server won't start (openssl rand -hex 32)"; fi
+
 echo "Compose"
 if docker compose config -q >/dev/null 2>&1; then ok "docker-compose.yml and .env resolve"; else fail "docker compose config fails: run it to see why"; fi
 
