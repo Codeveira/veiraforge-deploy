@@ -48,6 +48,7 @@ else
 	case "$pw" in
 	"") fail "POSTGRES_PASSWORD is empty" ;;
 	change-me-before-first-run) fail "POSTGRES_PASSWORD is still the example's" ;;
+	*[!A-Za-z0-9]*) warn "POSTGRES_PASSWORD has characters other than letters and digits: it goes into a URL, where / @ # : ? break it" ;;
 	*) if [ ${#pw} -lt 12 ]; then warn "POSTGRES_PASSWORD is shorter than 12 characters"; else ok "POSTGRES_PASSWORD is set"; fi ;;
 	esac
 	key="$(env_get VEIRAFORGE_MASTER_KEY)"
