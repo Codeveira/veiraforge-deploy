@@ -51,12 +51,18 @@ services:
       - ALL
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     restart: unless-stopped
+    # A new install's app role (veiraforge) owns the database but isn't a
+    # superuser: postgres-init/10-app-role.sh makes it, once, on an empty
+    # data directory. POSTGRES_USER, the cluster's superuser, isn't used by
+    # VeiraForge. An install from before keeps its role as it was.
     environment:
       POSTGRES_DB: veiraforge
-      POSTGRES_USER: veiraforge
+      POSTGRES_USER: postgres
+      APP_DB_USER: veiraforge
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U veiraforge -d veiraforge"]
       interval: 10s
