@@ -34,6 +34,13 @@ people's addresses, not the proxy's.
 | `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
 | `make help` | every target |
 
+Installed before the database got an app role that isn't a superuser?
+`./drop-db-superuser.sh` switches an existing one over: `veiraforge` keeps
+the database and everything in it but stops being the cluster superuser,
+so a hole at the SQL level can't run programs in the postgres container.
+Back up first and stop everything but `postgres` (the script says how);
+running it twice is harmless.
+
 Steps in their own container images (`image:`, `services:`) need the
 overlay in `docker-compose.containers.yml`; read it first, it hands the
 worker the Docker socket.
