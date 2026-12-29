@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup restore clean config psql user-create user-reset project-create
+.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup restore clean config psql user-create user-reset rotate-master-key project-create
 
 COMPOSE := docker compose
 SERVICE ?= veiraforge
@@ -84,6 +84,13 @@ user-create: ## Bootstrap a dashboard login: make user-create EMAIL=... PASSWORD
 user-reset: ## Forgotten password (e.g. the only admin): make user-reset EMAIL=...; asks for the new one, ends its sessions
 	@test -n "$(EMAIL)" || { echo "usage: make user-reset EMAIL=you@example.com"; exit 2; }
 	@read -s -p "New password: " pw; echo; printf '%s\n' "$$pw" | $(COMPOSE) exec -T veiraforge /veiraforge user set-password -email "$(EMAIL)"
+
+rotate-master-key: ## New VEIRAFORGE_MASTER_KEY: stops veiraforge/worker, re-encrypts every stored secret, prints the new key for .env
+	@command -v openssl >/dev/null || { echo "needs openssl"; exit 2; }
+	$(COMPOSE) stop veiraforge worker
+	@key=$$(openssl rand -hex 32); \
+	printf '%s\n' "$$key" | $(COMPOSE) run --rm -T --no-deps veiraforge master-key rotate && \
+	printf '\nNew key: %s\nPut it in .env as VEIRAFORGE_MASTER_KEY now (keep the old one until a backup made with the new one exists), then start the stack again (make up-release or make up).\n' "$$key"
 
 project-create: ## Register a project: make project-create NAME=... PLATFORM=... REPO=owner/repo [CLONE_URL=...]
 	$(COMPOSE) exec veiraforge /veiraforge project create -name "$(NAME)" -platform "$(PLATFORM)" -repo "$(REPO)" $(if $(CLONE_URL),-clone-url "$(CLONE_URL)")

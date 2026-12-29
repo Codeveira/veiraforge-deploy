@@ -32,6 +32,7 @@ people's addresses, not the proxy's.
 | `make restore FILE=backup/veiraforge-….sql` | puts a dump back: asks you to type `restore`, dumps the current database first, stops the server and workers, replaces the database, starts them again |
 | `make psql` | a psql shell on the bundled Postgres |
 | `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
+| `make rotate-master-key` | stops veiraforge and the worker, re-encrypts every stored secret under a new `VEIRAFORGE_MASTER_KEY` and prints it: put it in `.env`, then start the stack again |
 | `make help` | every target |
 
 Installed before the database got an app role that isn't a superuser?
