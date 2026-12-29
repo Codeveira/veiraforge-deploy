@@ -73,6 +73,13 @@ else
 		[ -n "$(env_get "VEIRAFORGE_${p}_WEBHOOK_SECRET")" ] && secrets=$((secrets + 1))
 	done
 	if [ "$secrets" -eq 0 ]; then warn "no VEIRAFORGE_*_WEBHOOK_SECRET is set: no webhook is accepted, runs only start by hand or on a schedule"; else ok "$secrets platform webhook secret(s) set"; fi
+	# The port is bound to 127.0.0.1: from anywhere else, people come
+	# through a reverse proxy, whose address is all VeiraForge sees unless
+	# it's told to trust the proxy's X-Forwarded-For.
+	case "$(env_get VEIRAFORGE_TRUST_PROXY_HOPS)" in
+	""|0) warn "VEIRAFORGE_TRUST_PROXY_HOPS is unset: behind a reverse proxy, the login limit and the audit log see only the proxy's address (one person's failed logins lock everyone out); set it to 1" ;;
+	*) ok "VEIRAFORGE_TRUST_PROXY_HOPS is $(env_get VEIRAFORGE_TRUST_PROXY_HOPS)" ;;
+	esac
 	tag="$(env_get IMAGE_TAG)"
 	if [ "${tag:-latest}" = latest ]; then warn "IMAGE_TAG is latest: pin a version (e.g. v0.112.0) so an upgrade is a choice"; else ok "IMAGE_TAG is $tag"; fi
 fi
