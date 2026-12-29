@@ -26,7 +26,10 @@ up-release: ## Start the stack from the images GitHub publishes to ghcr.io (IMAG
 	$(COMPOSE) pull veiraforge worker postgres
 	$(COMPOSE) up -d --no-build
 
-deploy-release: ## Move to the published images of IMAGE_TAG, recreating only veiraforge/worker
+deploy-release: ## Move to the published images of IMAGE_TAG, recreating only veiraforge/worker; backs up first (SKIP_BACKUP=1 to skip)
+	@# The new version upgrades the database when it starts: a dump taken
+	@# just before is the way back.
+	@[ -n "$(SKIP_BACKUP)" ] || $(MAKE) --no-print-directory -f $(firstword $(MAKEFILE_LIST)) backup
 	$(COMPOSE) pull veiraforge worker
 	$(COMPOSE) up -d --no-build --no-deps veiraforge worker
 
