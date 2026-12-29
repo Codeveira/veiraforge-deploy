@@ -25,7 +25,7 @@ people's addresses, not the proxy's.
 | Command | What it does |
 |---|---|
 | `make doctor` | checks `.env`, Docker, the published images and (stack running) the database role |
-| `make up-release` / `make deploy-release` | start / move to the published images of `IMAGE_TAG` |
+| `make up-release` / `make deploy-release` | start / move to the published images of `IMAGE_TAG` (`deploy-release` backs up first; `SKIP_BACKUP=1` skips it) |
 | `make up` / `make deploy` | the same, building from `../veiraforge` |
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
 | `make backup` | dumps the database to `./backup` |
