@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup restore clean config psql user-create user-reset rotate-master-key project-create
+.PHONY: help doctor build pull up up-release deploy-release down restart ps logs deploy upgrade backup restore clean config psql user-create user-reset rotate-master-key encrypt-secrets project-create
 
 COMPOSE := docker compose
 SERVICE ?= veiraforge
@@ -91,6 +91,11 @@ rotate-master-key: ## New VEIRAFORGE_MASTER_KEY: stops veiraforge/worker, re-enc
 	@key=$$(openssl rand -hex 32); \
 	printf '%s\n' "$$key" | $(COMPOSE) run --rm -T --no-deps veiraforge master-key rotate && \
 	printf '\nNew key: %s\nPut it in .env as VEIRAFORGE_MASTER_KEY now (keep the old one until a backup made with the new one exists), then start the stack again (make up-release or make up).\n' "$$key"
+
+encrypt-secrets: ## After first setting VEIRAFORGE_MASTER_KEY: encrypt the secrets saved before it, which stay in the clear until saved again
+	$(COMPOSE) stop veiraforge worker
+	$(COMPOSE) run --rm -T --no-deps veiraforge master-key encrypt
+	@echo "Start the stack again (make up-release or make up)."
 
 project-create: ## Register a project: make project-create NAME=... PLATFORM=... REPO=owner/repo [CLONE_URL=...]
 	$(COMPOSE) exec veiraforge /veiraforge project create -name "$(NAME)" -platform "$(PLATFORM)" -repo "$(REPO)" $(if $(CLONE_URL),-clone-url "$(CLONE_URL)")

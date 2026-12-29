@@ -33,6 +33,7 @@ people's addresses, not the proxy's.
 | `make psql` | a psql shell on the bundled Postgres |
 | `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
 | `make rotate-master-key` | stops veiraforge and the worker, re-encrypts every stored secret under a new `VEIRAFORGE_MASTER_KEY` and prints it: put it in `.env`, then start the stack again |
+| `make encrypt-secrets` | after setting `VEIRAFORGE_MASTER_KEY` on an install that ran without one: encrypts the secrets saved before it (stops veiraforge and the worker; start the stack again after) |
 | `make help` | every target |
 
 Installed before the database got an app role that isn't a superuser?
