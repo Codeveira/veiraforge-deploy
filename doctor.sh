@@ -55,7 +55,7 @@ else
 	if [ -z "$key" ] && [ -n "$(env_get VEIRAFORGE_MASTER_KEY_SEAL_URL)" ]; then
 		if [ -n "$(env_get VEIRAFORGE_MASTER_KEY_SEAL_SECRET)" ]; then ok "the master key comes from Veira Seal"; else fail "VEIRAFORGE_MASTER_KEY_SEAL_SECRET is empty (project/env/NAME)"; fi
 	elif [ -z "$key" ]; then
-		warn "VEIRAFORGE_MASTER_KEY is empty: deploy tokens and secrets are kept unencrypted (openssl rand -hex 32)"
+		warn "VEIRAFORGE_MASTER_KEY is empty: deploy tokens and secrets are kept unencrypted (openssl rand -hex 32, then make encrypt-secrets for what is already stored)"
 	elif ! printf '%s' "$key" | grep -Eq '^[0-9a-fA-F]{64}$'; then
 		fail "VEIRAFORGE_MASTER_KEY isn't 64 hex characters (openssl rand -hex 32)"
 	else
