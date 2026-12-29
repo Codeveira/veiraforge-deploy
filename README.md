@@ -8,7 +8,7 @@ runs the pipelines.
 cp .env.example .env   # fill it in: each setting is explained there
 make doctor            # checks .env and this host, changes nothing
 make up-release        # starts the images published to ghcr.io (IMAGE_TAG)
-make user-create EMAIL=you@example.com PASSWORD='a long password'
+make user-create EMAIL=you@example.com PASSWORD='a long password' ADMIN=1
 ```
 
 Forgot the password of the only admin? `make user-reset EMAIL=you@example.com`

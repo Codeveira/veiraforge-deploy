@@ -78,8 +78,8 @@ clean: ## Stop the stack and remove its containers, networks and orphans (keeps 
 psql: ## Open a psql shell on the bundled Postgres
 	$(COMPOSE) exec postgres psql -U veiraforge veiraforge
 
-user-create: ## Bootstrap a dashboard login: make user-create EMAIL=... PASSWORD=...
-	$(COMPOSE) exec veiraforge /veiraforge user create -email "$(EMAIL)" -password "$(PASSWORD)"
+user-create: ## Bootstrap a dashboard login: make user-create EMAIL=... PASSWORD=... [ADMIN=1] (the first one needs ADMIN=1)
+	$(COMPOSE) exec veiraforge /veiraforge user create -email "$(EMAIL)" -password "$(PASSWORD)"$(if $(ADMIN), -admin)
 
 user-reset: ## Forgotten password (e.g. the only admin): make user-reset EMAIL=...; asks for the new one, ends its sessions
 	@test -n "$(EMAIL)" || { echo "usage: make user-reset EMAIL=you@example.com"; exit 2; }
