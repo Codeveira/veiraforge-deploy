@@ -63,6 +63,12 @@ backup: ## Dump the Postgres database to $(BACKUP_DIR)/veiraforge-<timestamp>.sq
 	if $(COMPOSE) exec -T postgres pg_dump -U veiraforge veiraforge > "$$f.partial" && [ -s "$$f.partial" ]; then \
 		mv "$$f.partial" "$$f" && echo "Backed up to $$f"; \
 	else rm -f "$$f.partial"; echo "Backup failed: nothing written." >&2; exit 1; fi
+	@# BACKUP_KEEP=N (make's or .env's): only the newest N dumps stay; unset keeps all.
+	@keep="$(BACKUP_KEEP)"; [ -n "$$keep" ] || keep=$$(sed -n 's/^BACKUP_KEEP=//p' .env 2>/dev/null | tail -n 1 | tr -d '[:space:]"'); \
+	case "$$keep" in ""|0|*[!0-9]*) ;; *) \
+		ls -1 $(BACKUP_DIR)/veiraforge-*.sql 2>/dev/null | sort -r | tail -n +$$((keep + 1)) | \
+		while read -r old; do rm -f "$$old" && echo "Removed old backup $$old"; done ;; \
+	esac
 
 restore: ## Replace the database with a dump from make backup: make restore FILE=backup/veiraforge-<timestamp>.sql
 	@test -f "$(FILE)" || { echo "Usage: make restore FILE=backup/veiraforge-<timestamp>.sql"; exit 1; }

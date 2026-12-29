@@ -28,7 +28,7 @@ people's addresses, not the proxy's.
 | `make up-release` / `make deploy-release` | start / move to the published images of `IMAGE_TAG` (`deploy-release` backs up first; `SKIP_BACKUP=1` skips it) |
 | `make up` / `make deploy` | the same, building from `../veiraforge` (`deploy` backs up first too, once the database runs) |
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
-| `make backup` | dumps the database to `./backup` |
+| `make backup` | dumps the database to `./backup`; `BACKUP_KEEP` in `.env` keeps only the newest N (empty: all) |
 | `make restore FILE=backup/veiraforge-….sql` | puts a dump back: asks you to type `restore`, dumps the current database first, stops the server and workers, replaces the database, starts them again |
 | `make psql` | a psql shell on the bundled Postgres |
 | `make user-reset EMAIL=…` | sets a new password for a login (asks for it), unlocks it and ends its sessions |
