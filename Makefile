@@ -45,8 +45,9 @@ ps: ## Show service status
 logs: ## Tail logs; SERVICE=worker make logs for one service, default is all
 	$(COMPOSE) logs -f --tail=200 $(SERVICE)
 
-deploy: ## Rebuild veiraforge/worker from source and recreate only what changed
+deploy: ## Rebuild veiraforge/worker from source and recreate only what changed; backs up first (SKIP_BACKUP=1 to skip)
 	$(MAKE) build
+	@[ -n "$(SKIP_BACKUP)" ] || ! $(COMPOSE) ps --status running -q postgres | grep -q . || $(MAKE) --no-print-directory -f $(firstword $(MAKEFILE_LIST)) backup
 	$(COMPOSE) up -d --no-deps veiraforge worker
 
 upgrade: deploy ## Alias for deploy (kept for anyone used to `make upgrade` from the other repos)

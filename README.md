@@ -26,7 +26,7 @@ people's addresses, not the proxy's.
 |---|---|
 | `make doctor` | checks `.env`, Docker, the published images and (stack running) the database role |
 | `make up-release` / `make deploy-release` | start / move to the published images of `IMAGE_TAG` (`deploy-release` backs up first; `SKIP_BACKUP=1` skips it) |
-| `make up` / `make deploy` | the same, building from `../veiraforge` |
+| `make up` / `make deploy` | the same, building from `../veiraforge` (`deploy` backs up first too, once the database runs) |
 | `make ps`, `make logs` | how the services are doing (`SERVICE=worker make logs`) |
 | `make backup` | dumps the database to `./backup` |
 | `make restore FILE=backup/veiraforge-….sql` | puts a dump back: asks you to type `restore`, dumps the current database first, stops the server and workers, replaces the database, starts them again |
