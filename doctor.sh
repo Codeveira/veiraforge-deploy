@@ -47,9 +47,14 @@ root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)"
 
 echo ".env"
 if [ ! -f .env ]; then
-	fail ".env is missing: cp .env.example .env, then fill it in"
+	fail ".env is missing: cp .env.example .env && chmod 600 .env, then fill it in"
 else
 	ok ".env exists"
+	# It holds the database password (and keys): other users of the host
+	# needn't read it.
+	case "$(stat -c %a .env 2>/dev/null)" in
+	*[0-7][1-7] | *[1-7][0-7]) warn ".env can be read by other users of this host (it holds passwords and keys): chmod 600 .env" ;;
+	esac
 	pw="$(env_get POSTGRES_PASSWORD)"
 	case "$pw" in
 	"") fail "POSTGRES_PASSWORD is empty" ;;

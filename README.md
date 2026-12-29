@@ -5,7 +5,7 @@ Compose: Postgres, the server (webhooks, dashboard, API) and a worker that
 runs the pipelines.
 
 ```sh
-cp .env.example .env   # fill it in: each setting is explained there
+cp .env.example .env && chmod 600 .env   # fill it in: each setting is explained there
 make doctor            # checks .env and this host, changes nothing
 make up-release        # starts the images published to ghcr.io (IMAGE_TAG)
 make user-create EMAIL=you@example.com PASSWORD='a long password' ADMIN=1
